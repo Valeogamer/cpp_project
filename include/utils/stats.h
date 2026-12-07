@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "sorting.h"
 
 namespace my_stats{
@@ -8,7 +9,7 @@ namespace my_stats{
 /// @param arr копия вектора (исходный массив не изменяется)
 /// @return значение медианы типа double
 template<typename T>
-double median(std::vector<T>& arr){
+double median(std::vector<T> arr){
     if(arr.empty()) return 0;
     if(arr.size() < 2) return arr[0];
 
