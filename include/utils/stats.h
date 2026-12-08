@@ -4,9 +4,22 @@
 
 namespace my_stats{
 
+/// @brief Вычесление среднего значения числового вектора
+/// @tparam T тип элементов вектора
+/// @param arr вектор чисел
+/// @return среднее значение
+template<typename T>
+double mean(const std::vector<T>& arr){
+    if (arr.empty()) return 0;
+    if (arr.size() < 2) return arr[0];
+    double summ{0};
+    for (const auto& n : arr){ summ += n; }
+    return static_cast<double>(summ / arr.size());
+}
+
 /// @brief Вычисление медианы числового вектора
 /// @tparam T тип элементов вектора
-/// @param arr копия вектора (исходный массив не изменяется)
+/// @param arr копия вектора
 /// @return значение медианы типа double
 template<typename T>
 double median(std::vector<T> arr){
