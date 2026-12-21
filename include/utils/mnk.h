@@ -12,7 +12,7 @@ namespace mnk{
 inline int get_degree(std::size_t data_size) {
     int degree {0};
     if (data_size > 2) { degree = 2; }
-    else if (data_size > 0) { degree = 1; }
+    else if (data_size > 1) { degree = 1; }
     return degree;
 }
 
@@ -127,5 +127,46 @@ inline double evaluate(const std::array<double, 3>& coeffs, double x) {
     // Схема Горнера: a0 + x * (a1 + x * a2)
     return coeffs[0] + x * (coeffs[1] + x * coeffs[2]);
 }
+
+struct Metrics {
+    double rmse = 0.0; // Среднеквадратичная ошибка - сумма всех отклонений
+    double r2 = 0.0;   // Коэффициент детерминации (от 0 до 1), где модель подобрана:  1-идеально, 0.85-хорошо, <= 0 - плохо
+};
+
+template <typename Tx, typename Ty>
+inline Metrics evaluate_metrics(const std::vector<Tx>& x,
+                                const std::vector<Ty>& y,
+                                const std::array<double, 3>& coeffs) {
+    if (x.size() != y.size() || x.empty()) {
+        throw std::invalid_argument("Массивы x и y должны быть непустыми и равными по длине");
+    }
+
+    double sum_y = 0.0;
+    for (const auto& yi : y) {
+        sum_y += static_cast<double>(yi);
+    }
+    double mean_y = sum_y / static_cast<double>(y.size());
+
+    double ss_res = 0.0; // Сумма квадратов остатков (ошибок)
+    double ss_tot = 0.0; // Общая сумма квадратов
+
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        double xi = static_cast<double>(x[i]);
+        double yi = static_cast<double>(y[i]);
+        double y_pred = evaluate(coeffs, xi);
+
+        double diff_res = yi - y_pred;
+        double diff_tot = yi - mean_y;
+
+        ss_res += diff_res * diff_res;
+        ss_tot += diff_tot * diff_tot;
+    }
+
+    Metrics m;
+    m.rmse = std::sqrt(ss_res / static_cast<double>(x.size()));
+    m.r2 = (ss_tot > 1e-12) ? (1.0 - ss_res / ss_tot) : 1.0;
+    return m;
+}
+
 
 } // namespace mnk
