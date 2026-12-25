@@ -41,8 +41,8 @@ add_compile_options(-Wall -Wextra -g)
 # СБОРКА ИСХОДНИКОВ
 # ============================================
 # Автоматически найдет все .cpp и .c файлы в папке src
-file(GLOB CPP_SOURCES "src/*.cpp" "src/utils/*.cpp" "src/ssys/*.cpp")
-file(GLOB C_SOURCES   "src/*.c" "src/utils/*.c" "src/ssys/*.c")
+file(GLOB CPP_SOURCES "src/*.cpp" "src/utils/*.cpp" ) # "src/ssys/*.cpp"
+file(GLOB C_SOURCES   "src/*.c" "src/utils/*.c" ) # "src/ssys/*.c"
 
 # Объединяем списки
 set(ALL_SOURCES ${CPP_SOURCES} ${C_SOURCES})
@@ -57,13 +57,13 @@ target_include_directories(prog PRIVATE include)
 target_link_libraries(prog PRIVATE m)
 
 # Подключаем платформозависимый код и системные библиотеки для модуля sys
-if(WIN32)
-    # add ....
-elseif(UNIX AND NOT APPLE)
-    find_package(X11 REQUIRED)
-    target_sources(prog PRIVATE src/ssys/active-window-linux.cpp)
-    target_link_libraries(prog PRIVATE ${X11_LIBRARIES})
-endif()
+# if(WIN32)
+#     # add ....
+# elseif(UNIX AND NOT APPLE)
+#     find_package(X11 REQUIRED)
+#     target_sources(prog PRIVATE src/ssys/active-window-linux.cpp)
+#     target_link_libraries(prog PRIVATE ${X11_LIBRARIES})
+# endif()
 
 # ============================================
 # КАСТОМНЫЕ ЦЕЛИ (ОЧИСТКА И ПЕРЕСБОРКА)
