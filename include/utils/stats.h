@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "sorting.h"
+#include <stdexcept>
 
 namespace my_stats{
 
@@ -36,6 +37,58 @@ double median(std::vector<T> arr){
         size_t right_idx = static_cast<size_t>(n / 2);
         return (static_cast<double>(arr[left_idx] + arr[right_idx])) / 2.0;
     }
+}
+
+struct Point {
+    double x{};
+    double y{};
+
+    Point(double x = 0.0, double y = 0.0) : x(x), y(y) {}
+};
+
+struct CovMatrix2x2 {
+    double varX{};
+    double covXY{};
+    double varY{};
+};
+
+CovMatrix2x2 computeCovariance(const std::vector<Point>& points) {
+    if (points.size() < 2) {
+        throw std::invalid_argument("Для выборочной ковариации нужно минимум 2 точки");
+    }
+
+    // 1. Вычисляем средние значения (центр масс)
+    double meanX = 0.0;
+    double meanY = 0.0;
+    for (const auto& p : points) {
+        meanX += p.x;
+        meanY += p.y;
+    }
+    meanX /= points.size();
+    meanY /= points.size();
+
+    // 2. Считаем суммы квадратов и произведений отклонений
+    double sumSqX = 0.0;
+    double sumSqY = 0.0;
+    double sumProdXY = 0.0;
+
+    for (const auto& p : points) {
+        double dx = p.x - meanX;
+        double dy = p.y - meanY;
+
+        sumSqX += dx * dx;
+        sumSqY += dy * dy;
+        sumProdXY += dx * dy;
+    }
+
+    // 3. Делим на (N - 1) для выборочной оценки
+    double nMinus1 = static_cast<double>(points.size() - 1);
+
+    return {
+        sumSqX / nMinus1,
+        sumProdXY / nMinus1,
+        sumSqY / nMinus1
+    };
 }
 
 } // namespace my_stats
